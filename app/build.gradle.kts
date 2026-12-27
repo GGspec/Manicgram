@@ -8,6 +8,11 @@ android {
     namespace = "com.manicgram.app"
     compileSdk = 35
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     defaultConfig {
         applicationId = "com.manicgram.app"
         minSdk = 23
@@ -27,4 +32,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+}
+
+kotlin {
+    jvmToolchain(17)
 }
