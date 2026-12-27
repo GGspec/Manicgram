@@ -19,225 +19,513 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF101820)
-private val Panel = Color(0xFF192630)
-private val Accent = Color(0xFF39BDF8)
-private val Muted = Color(0xFF91A4B2)
+private val Bg = Color(0xFF17212B)
+private val Top = Color(0xFF17212B)
+private val Panel = Color(0xFF212D3B)
+private val Accent = Color(0xFF3390EC)
+private val Muted = Color(0xFF8796A5)
+private val White = Color(0xFFF5F7FA)
+private val Green = Color(0xFF4FAE4E)
 
-data class Chat(val name: String, val message: String, val time: String, val unread: Int)
+data class Chat(
+    val name: String,
+    val message: String,
+    val time: String,
+    val unread: Int,
+    val avatar: String,
+    val online: Boolean = false
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ManicGramApp() }
+        setContent {
+            ManicGramApp()
+        }
     }
 }
 
 @Composable
 fun ManicGramApp() {
-    var selectedTab by remember { mutableStateOf("Чаты") }
+    var selectedTab by remember { mutableStateOf("Все") }
     var search by remember { mutableStateOf("") }
     var openedChat by remember { mutableStateOf<Chat?>(null) }
+    var stars by remember { mutableStateOf(5000) }
 
     val chats = listOf(
-        Chat("Manic Gram", "Добро пожаловать в Manic Gram!", "16:42", 1),
-        Chat("Избранное", "Сохранённые сообщения", "15:30", 0),
-        Chat("Александр", "Увидимся сегодня", "14:18", 2),
-        Chat("Новости", "Новые возможности скоро", "Вчера", 0),
-        Chat("Друзья", "Как дела?", "Вчера", 0)
+        Chat("Manic Gram", "Добро пожаловать в Manic Gram!", "16:42", 1, "M"),
+        Chat("Избранное", "Сохранённые сообщения", "15:30", 0, "★"),
+        Chat("Александр", "Увидимся сегодня", "14:18", 2, "А", true),
+        Chat("Новости", "Новые возможности скоро", "Вчера", 0, "N"),
+        Chat("Друзья", "Как дела?", "Вчера", 0, "Д")
     )
 
     MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = Bg) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = Bg
+        ) {
             if (openedChat != null) {
-                ChatScreen(chat = openedChat!!, onBack = { openedChat = null })
+                ChatScreen(
+                    chat = openedChat!!,
+                    onBack = { openedChat = null }
+                )
             } else {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize()) {
+
+                    // Верхняя панель
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Panel)
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .background(Top)
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text("MANIC GRAM", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                            Text("Твой новый мессенджер", color = Muted, fontSize = 12.sp)
+                        Text(
+                            "☰",
+                            color = White,
+                            fontSize = 26.sp,
+                            modifier = Modifier.clickable { selectedTab = "Меню" }
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 20.dp)
+                        ) {
+                            Text(
+                                "Manic Gram",
+                                color = White,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "мессенджер",
+                                color = Muted,
+                                fontSize = 12.sp
+                            )
                         }
-                        Text("⭐ 250", color = Color(0xFFFFD45C), fontWeight = FontWeight.Bold)
+
+                        Text(
+                            "⭐ $stars",
+                            color = Color(0xFFFFD45C),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
+                    // Поиск
                     OutlinedTextField(
                         value = search,
                         onValueChange = { search = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        placeholder = { Text("Поиск") },
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        placeholder = {
+                            Text("Поиск", color = Muted)
+                        },
+                        leadingIcon = {
+                            Text("⌕", color = Muted, fontSize = 25.sp)
+                        },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            focusedTextColor = White,
+                            unfocusedTextColor = White,
+                            focusedContainerColor = Panel,
+                            unfocusedContainerColor = Panel,
                             focusedBorderColor = Accent,
-                            unfocusedBorderColor = Muted,
-                            focusedPlaceholderColor = Muted,
-                            unfocusedPlaceholderColor = Muted
+                            unfocusedBorderColor = Panel,
+                            cursorColor = Accent
                         )
                     )
 
+                    // Фильтры
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
-                        Text("Сообщения", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("⋮", color = Muted, fontSize = 24.sp)
-                    }
-
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-                        items(chats.filter {
-                            it.name.contains(search, ignoreCase = true)
-                        }) { chat ->
-                            Row(
+                        listOf("Все", "Личные", "Группы", "Каналы").forEach { item ->
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { openedChat = chat }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .background(
+                                        if (selectedTab == item) Accent else Panel,
+                                        RoundedCornerShape(20.dp)
+                                    )
+                                    .clickable { selectedTab = item }
+                                    .padding(horizontal = 15.dp, vertical = 8.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(52.dp)
-                                        .background(Accent.copy(alpha = 0.18f), CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(chat.name.take(1), color = Accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(start = 12.dp)
-                                ) {
-                                    Text(chat.name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                                    Text(chat.message, color = Muted, fontSize = 13.sp, maxLines = 1)
-                                }
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(chat.time, color = Muted, fontSize = 11.sp)
-                                    if (chat.unread > 0) {
-                                        Spacer(Modifier.height(5.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .background(Accent, CircleShape)
-                                                .padding(horizontal = 7.dp, vertical = 3.dp)
-                                        ) {
-                                            Text("${chat.unread}", color = Bg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
+                                Text(
+                                    item,
+                                    color = White,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selectedTab == item)
+                                        FontWeight.Bold else FontWeight.Normal
+                                )
                             }
-                            HorizontalDivider(color = Panel)
                         }
                     }
 
+                    HorizontalDivider(
+                        color = Color(0xFF263442),
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+
+                    // Список чатов
+                    LazyColumn(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        items(
+                            chats.filter {
+                                it.name.contains(search, ignoreCase = true) ||
+                                    it.message.contains(search, ignoreCase = true)
+                            }
+                        ) { chat ->
+                            ChatItem(chat) {
+                                openedChat = chat
+                            }
+                        }
+                    }
+
+                    // Нижняя панель
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Panel)
-                            .padding(vertical = 13.dp),
+                            .padding(vertical = 11.dp),
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
-                        listOf("Чаты", "Контакты", "Звонки", "Настройки").forEach { tab ->
-                            Text(
-                                tab,
-                                color = if (selectedTab == tab) Accent else Muted,
-                                fontSize = 12.sp,
-                                fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.clickable { selectedTab = tab }
-                            )
+                        listOf(
+                            "☰" to "Чаты",
+                            "♙" to "Контакты",
+                            "☎" to "Звонки",
+                            "⚙" to "Настройки"
+                        ).forEach { pair ->
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.clickable {
+                                    selectedTab = pair.second
+                                }
+                            ) {
+                                Text(
+                                    pair.first,
+                                    fontSize = 21.sp,
+                                    color = if (selectedTab == pair.second ||
+                                        (selectedTab == "Все" && pair.second == "Чаты"))
+                                        Accent else Muted
+                                )
+                                Text(
+                                    pair.second,
+                                    fontSize = 10.sp,
+                                    color = if (selectedTab == pair.second ||
+                                        (selectedTab == "Все" && pair.second == "Чаты"))
+                                        Accent else Muted
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+fun ChatItem(chat: Chat, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 13.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .background(
+                        when (chat.name) {
+                            "Избранное" -> Color(0xFF547DA5)
+                            "Новости" -> Color(0xFF7D65A5)
+                            "Manic Gram" -> Accent
+                            else -> Color(0xFF568A83)
+                        },
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    chat.avatar,
+                    color = White,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            if (chat.online) {
+                Box(
+                    modifier = Modifier
+                        .size(13.dp)
+                        .background(Green, CircleShape)
+                        .align(Alignment.BottomEnd)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp)
+        ) {
+            Text(
+                chat.name,
+                color = White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                chat.message,
+                color = Muted,
+                fontSize = 13.sp,
+                maxLines = 1
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.End) {
+            Text(chat.time, color = Muted, fontSize = 11.sp)
+
+            if (chat.unread > 0) {
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .background(Accent, CircleShape)
+                        .padding(horizontal = 7.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        "${chat.unread}",
+                        color = White,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+    }
+
+    HorizontalDivider(
+        color = Color(0xFF263442),
+        modifier = Modifier.padding(start = 79.dp)
+    )
 }
 
 @Composable
 fun ChatScreen(chat: Chat, onBack: () -> Unit) {
     var message by remember { mutableStateOf("") }
     var sentMessages by remember { mutableStateOf(listOf<String>()) }
+    var attachmentMenu by remember { mutableStateOf(false) }
+    var emojiMenu by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Bg)
+    ) {
+        // Шапка переписки
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Panel)
-                .padding(16.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("‹", color = Accent, fontSize = 30.sp, modifier = Modifier.clickable { onBack() })
-            Column(modifier = Modifier.padding(start = 16.dp)) {
-                Text(chat.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Manic Gram", color = Muted, fontSize = 12.sp)
-            }
-        }
+            Text(
+                "‹",
+                color = Accent,
+                fontSize = 34.sp,
+                modifier = Modifier.clickable { onBack() }
+            )
 
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
+            Box(
+                modifier = Modifier
+                    .padding(start = 9.dp)
+                    .size(43.dp)
+                    .background(Accent, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    chat.message,
-                    color = Color.White,
-                    modifier = Modifier
-                        .background(Panel, RoundedCornerShape(14.dp))
-                        .padding(12.dp)
+                    chat.avatar,
+                    color = White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 11.dp)
+            ) {
+                Text(
+                    chat.name,
+                    color = White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+                Text(
+                    if (chat.online) "в сети" else "был(а) недавно",
+                    color = if (chat.online) Green else Muted,
+                    fontSize = 12.sp
+                )
+            }
+
+            Text("☎", color = Accent, fontSize = 23.sp)
+            Spacer(Modifier.width(17.dp))
+            Text("⋮", color = White, fontSize = 25.sp)
+        }
+
+        // Сообщения
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            item {
+                Row(Modifier.fillMaxWidth()) {
+                    Text(
+                        chat.message,
+                        color = White,
+                        modifier = Modifier
+                            .background(Panel, RoundedCornerShape(15.dp))
+                            .padding(12.dp)
+                    )
+                }
+            }
+
             items(sentMessages) { text ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
                     Text(
                         text,
-                        color = Color.White,
+                        color = White,
                         modifier = Modifier
-                            .background(Color(0xFF145B7A), RoundedCornerShape(14.dp))
+                            .background(
+                                Color(0xFF2B5278),
+                                RoundedCornerShape(15.dp)
+                            )
                             .padding(12.dp)
                     )
                 }
             }
         }
 
-        Row(
+        // Меню вложений
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Panel)
-                .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .background(Bg)
         ) {
-            OutlinedTextField(
-                value = message,
-                onValueChange = { message = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("Сообщение...") },
-                singleLine = true
-            )
-            Text(
-                "➤",
-                color = Accent,
-                fontSize = 25.sp,
-                modifier = Modifier
-                    .clickable {
-                        if (message.isNotBlank()) {
-                            sentMessages = sentMessages + message.trim()
-                            message = ""
+            DropdownMenu(
+                expanded = attachmentMenu,
+                onDismissRequest = { attachmentMenu = false },
+                modifier = Modifier.background(Panel)
+            ) {
+                listOf("Фото", "Файл", "Контакт", "Геопозиция").forEach {
+                    DropdownMenuItem(
+                        text = { Text(it, color = White) },
+                        onClick = { attachmentMenu = false }
+                    )
+                }
+            }
+
+            // Меню эмодзи
+            DropdownMenu(
+                expanded = emojiMenu,
+                onDismissRequest = { emojiMenu = false },
+                modifier = Modifier.background(Panel)
+            ) {
+                listOf("😀", "😂", "❤️", "🔥", "👍", "⭐").forEach { emoji ->
+                    DropdownMenuItem(
+                        text = { Text(emoji, fontSize = 22.sp) },
+                        onClick = {
+                            message += emoji
+                            emojiMenu = false
                         }
-                    }
-                    .padding(12.dp)
-            )
+                    )
+                }
+            }
+
+            // Поле ввода
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box {
+                    Text(
+                        "＋",
+                        color = Muted,
+                        fontSize = 27.sp,
+                        modifier = Modifier
+                            .clickable { attachmentMenu = true }
+                            .padding(7.dp)
+                    )
+                }
+
+                OutlinedTextField(
+                    value = message,
+                    onValueChange = { message = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = {
+                        Text("Сообщение", color = Muted)
+                    },
+                    shape = RoundedCornerShape(25.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = White,
+                        unfocusedTextColor = White,
+                        focusedContainerColor = Panel,
+                        unfocusedContainerColor = Panel,
+                        focusedBorderColor = Accent,
+                        unfocusedBorderColor = Panel,
+                        cursorColor = Accent
+                    )
+                )
+
+                Text(
+                    "☺",
+                    color = Muted,
+                    fontSize = 25.sp,
+                    modifier = Modifier
+                        .clickable { emojiMenu = true }
+                        .padding(7.dp)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .size(44.dp)
+                        .background(Accent, CircleShape)
+                        .clickable {
+                            if (message.isNotBlank()) {
+                                sentMessages = sentMessages + message.trim()
+                                message = ""
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "➤",
+                        color = White,
+                        fontSize = 21.sp
+                    )
+                }
+            }
         }
     }
 }
